@@ -167,7 +167,7 @@ Think step by step, then give your final answer on the last line in the form "An
 
 - `results.json`에 기록된 실제 설정 (seed 3407): `{max_new_tokens: 16384, temperature: 0.7, top_p: 0.8, top_k: 20, repetition_penalty: 1.0, presence_penalty: 1.5, seed: 3407}`
   - CLI로 넘긴 seed는 yaml 설정에 **병합**되고 yaml 값을 덮어쓰지 않습니다. 코드와 실제 SamplingParams로 확인했습니다.
-- 이미지 해상도: 작은 이미지를 확대해도 점수가 오르지 않았습니다 (3.2절). 그래서 원본 해상도를 유지합니다.
+- 이미지 해상도: 작은 이미지를 최소 262,144픽셀로 확대한 실험에서 유의한 향상이 없어 (3.2절) 원본 해상도를 유지합니다. Qwen3-VL 공개 평가 코드의 최소 픽셀(1,003,520)은 실험하지 않았습니다.
 
 ### 2.6 채점
 
@@ -205,12 +205,12 @@ Think step by step, then give your final answer on the last line in the form "An
 | 지표 | seed 3407 | seed 1 | seed 2 | 평균 ± 표준편차 |
 |---|---|---|---|---|
 | **엄격 점수 (주 점수)** | 61.67 | 61.89 | 61.56 | **61.70 ± 0.17** |
-| 공식 관례 점수 (random fallback 적용, 보조) | 64.22 | 64.00 | 64.56 | 64.26 |
+| MMMU 파서의 random fallback 적용 점수 (보조, `summary.md`의 "공식 관례 점수") | 64.22 | 64.00 | 64.56 | 64.26 |
 | `Answer:` 없음 (/900) | 90 | 93 | 85 | 약 9.9% |
 | 생성 시간 (RTX 4090 24GB 1장) | 2시간 5분 | 2시간 6분 | 2시간 2분 | |
 | peak VRAM (nvidia-smi, GPU 전체) | 23,013 MiB | 23,085 MiB | 22,889 MiB | |
 
-- **공식 수치와의 비교:** 67.4 대비 −5.70pt (공식 관례 점수 기준으로는 −3.14pt)
+- **공식 수치와의 비교:** 67.4 대비 −5.70pt (MMMU 파서의 random fallback을 적용하면 −3.14pt. Qwen3-VL 공개 평가 코드의 채점 방식과는 다름, 5절)
 - **답을 낸 응답만의 정확도:** 68.5% (1,666 / 2,432)
 - 점수는 v1.2 채점 기준입니다. run 당시 lmms-eval이 기록한 v1.0 점수는 61.44 ± 0.22였고, 차이는 채점 수정분뿐입니다 (v1.1: seed당 +2, v1.2: seed 2 +1).
 - 과목별 표: `results/runs/M4_final/summary.md`
@@ -220,7 +220,7 @@ Think step by step, then give your final answer on the last line in the form "An
 | 실험 | 바꾼 조건 | 결과 | 의미 |
 |---|---|---|---|
 | greedy (`M4_aux_greedy`) | temperature 0 | 57.33% (무응답 168) | 공식 sampling이 +4.4pt. greedy는 긴 생성에서 반복 루프가 약 2배 |
-| 작은 이미지 확대 (`diag_a_upscale`, 522문항 × 3 seed) | 최소 픽셀 262,144 | +1.34pt, 95% CI −0.89~+3.58 | 해상도는 병목이 아님 |
+| 작은 이미지 확대 (`diag_a_upscale`, 522문항 × 3 seed) | 최소 픽셀 262,144 | +1.34pt, 95% CI −0.89~+3.58 | 262,144픽셀까지 확대했을 때 유의한 향상 없음. 공개 평가 코드의 최소 픽셀(1,003,520)은 실험하지 않음 |
 | 이미지 제거 (`diag_d_noimage`) | 이미지 없이 텍스트만 | 45.44% | 이미지 기여 약 +16pt. Math는 기여가 거의 없음(−1.1), Physics +30, Chemistry +10 |
 | 오답 원인 분류 (`diagnosis_eye_brain`, 21문항) | 수작업 (Claude 판정, 사용자 교차 검증 2/21 일치) | 눈 12 / 뇌 8 / 채점 1 | Math는 도식 구조 오독, Physics는 규칙 적용 오류, Chemistry는 둘 다 |
 | LLM judge (`results/judge/`, `gpt-4o-mini-2024-07-18`) | 규칙 실패 객관식만 judge로 매핑 (v1.1 기준 참고치) | +0.63pt | 매핑된 답의 정답률 34%로 추측에 가까움 → 본 평가에 쓰지 않음 |
@@ -253,7 +253,17 @@ Think step by step, then give your final answer on the last line in the form "An
   - 공식 `eval_open`의 포함 비교는 관대합니다 (예: 'florida').
   - LaTeX 정규화는 중괄호가 중첩된 식(`\frac{5\sqrt{3}}{4\pi}`)을 바꾸지 않습니다.
   - submission 파일은 open 문항의 후보 순서가 실행마다 달라질 수 있습니다 (정확도에는 영향 없음).
-- **비공개 정보:** 공식 평가의 프롬프트 수정 내용, 답 추출 방식, 끝나지 않는 응답의 처리 방식은 공개되지 않았습니다.
+- **Qwen3-VL 공개 평가 코드와의 차이:** 공식 저장소의 [`evaluation/mmmu`](https://github.com/QwenLM/Qwen3-VL/tree/96588727e44c78b25ba03ea03b8e12f7e64fd0da/evaluation/mmmu)에 프롬프트, 생성 설정, 답 추출 방식이 제시되어 있습니다. 우리 평가와 다른 점은 아래와 같습니다. 공개 코드를 직접 실행해 각 차이의 영향을 측정하지는 않았습니다.
+
+  | 항목 | 공개 평가 코드 (Instruct 기본값) | 우리 평가 (v1.2) |
+  |---|---|---|
+  | 프롬프트 | 이미지를 앞에 배치, `Please select the correct answer from the options above.` (주관식은 질문만), 단계별 풀이 문구는 선택(`--use-cot`) | 이미지를 `<image N>` 자리에 배치, `Think step by step … "Answer: X"` |
+  | min / max_pixels | 1,003,520 / 4,014,080 | 4,096 / 16,777,216 |
+  | max_new_tokens | 32,768 | 16,384 |
+  | 주관식 | "정답 / Other Answers" 2지선다로 변환 | MMMU 공식 파서의 open 채점 |
+  | 답 추출 실패 | judge(기본 `gpt-3.5-turbo-0125`) 최대 25회 → 실패하면 보기와 Z 중 무작위 | 오답 |
+  | 끝나지 않은 응답 | 따로 처리하지 않고 같은 추출 절차 적용 | `Answer:`가 없으면 오답 |
+
 - **진단의 표본:** 오답 원인 분류는 21문항이고 교차 검증은 2문항만 했습니다. 이미지 제거 실험은 seed 1개입니다.
 
 ## 6. 환경·재현
@@ -274,7 +284,7 @@ Think step by step, then give your final answer on the last line in the form "An
 | 1. 환경 / 재현성 | 모델 revision, 추론 백엔드(vLLM 0.11.0)와 선택 이유(presence_penalty 적용, 150문항 pilot에서 HF 대비 약 16배 빠름), GPU(RTX 4090 24GB 1장), peak VRAM(약 23GB), 900문항 소요(seed당 약 2시간), 의존성(`requirements.txt`), 실행 커맨드(`README.md` 3절) | 1장, 2.2, 2.3, 3.1, 6장 |
 | 2. 프롬프트 | 실제 입력 전문(객관식, open), 템플릿, 이미지 배치, 출처(lmms-eval Qwen3-VL 프롬프트 틀 + 직접 설계한 지시문), 선택 이유(추론 허용, 파싱 가능한 최종 답 형식) | 2.4 |
 | 3.1 Sampling recipe | T 0.7, top_p 0.8, top_k 20, repetition_penalty 1.0, presence_penalty 1.5, seed 3407(+1, 2). 출처는 Qwen3-VL GitHub README "Generation Hyperparameters" | 2.5 |
-| 3.2 생성 예산 / 해상도 | max_new_tokens 16384(공식 32768과의 차이는 pilot 기준 150문항 중 1문항, 시간 약 1/3), 해상도는 원본 유지(확대해도 효과 없음) | 2.5, 3.2 |
+| 3.2 생성 예산 / 해상도 | max_new_tokens 16384(공식 32768과의 차이는 pilot 기준 150문항 중 1문항, 시간 약 1/3), 해상도는 원본 유지(최소 262,144픽셀 확대에서 유의한 향상 없음, 공개 평가 코드의 1,003,520은 미실험) | 2.5, 3.2 |
 | 4. 채점(파싱) 방식 | 마지막 `Answer:` 추출 → open 정규화(LaTeX, 정답 목록) → MMMU 공식 eval_utils(lmms-eval 포트) → 엄격 규칙(무응답은 오답, random fallback 미사용) | 2.6 |
 | 5. 결과 | 아래 A.2 표 (계산식 포함) | 3.1, `results/runs/M4_final/summary.md` |
 | 6. 공식 수치와의 비교 | 공식 67.4 / 재현 61.70 ± 0.17 / Δ −5.70pt | A.3 |
@@ -327,18 +337,18 @@ Think step by step, then give your final answer on the last line in the form "An
 | 공식 (Qwen3-VL Technical Report) | 67.4 |
 | 우리 재현 결과 (엄격 채점, 3 seed) | **61.70 ± 0.17** |
 | 차이 (Δ) | **−5.70** |
-| 참고: 공식 관례 점수 (무응답 객관식에 random fallback 적용) | 64.26 (Δ −3.14) |
+| 참고: 무응답 객관식에 MMMU 파서의 random fallback을 적용한 점수 | 64.26 (Δ −3.14) |
 
-### A.4 격차 분석 초안 (공백 포함 825자, 1000자 이내)
+### A.4 격차 분석 초안 (공백 포함 896자, 1000자 이내)
 
 재현 61.70±0.17(3 seed, 엄격 채점)로 공식 67.4보다 5.70pt 낮다. 격차의 대부분은 "결론 미도달"로 설명된다. 응답의 9.9%(seed 평균 89개)가 16384 토큰 안에 "Answer:"를 쓰지 못했고, 이 중 약 83%가 같은 문장을 되풀이하는 반복 루프였다(예: Arch_Eng_9, Music_7은 3 seed 모두 무응답). 답을 낸 응답만 보면 정확도는 68.5%로 공식 수치와 비슷하다. 무응답은 공학·음악 과목에 몰려 있다(Arch_Eng·Energy 40%, Music 38%, Mech 37%). 과목별 무응답률과 정확도의 상관은 -0.68이다.
-원인 후보는 셋이다. (1) 채점: 무응답을 오답으로 둔 엄격 채점이다. 공식 파서의 random fallback을 적용하면 64.3으로 격차가 3.1pt로 준다. (2) 생성: 예산 16384는 공식 32768보다 짧지만, 150문항 pilot에서 16384를 넘겨 결론에 도달한 것은 1문항뿐이었다. recipe의 sampling은 greedy(57.3%)보다 4.4pt 높았고, greedy는 무응답이 2배였다. 따라서 생성 설정은 격차를 줄이는 쪽으로 작용한다. (3) 공식 평가의 프롬프트·답 추출·미종료 처리 방식이 공개되지 않았다. 같은 150문항에서 lmms-eval 기본(greedy·128토큰) 50.7% → 추론 허용 54.0% → vLLM+presence_penalty 58.0% → 8192 60.0% → 32768 62.0%로, 결론 도달이 늘 때마다 점수가 올랐다. 해상도 확대는 효과가 없었고(+1.3pt, 유의하지 않음), 이미지를 빼면 45.4%였다.
+원인 후보는 셋이다. (1) 채점: 무응답을 오답으로 둔 엄격 채점이다. MMMU 공식 파서의 random fallback을 적용하면 64.3으로 격차가 3.1pt로 준다. (2) 생성: 예산 16384는 공식 32768보다 짧지만, 150문항 pilot에서 16384를 넘겨 결론에 도달한 것은 1문항뿐이었다. recipe의 sampling은 greedy(57.3%)보다 4.4pt 높았고, greedy는 무응답이 2배였다. 따라서 생성 설정은 격차를 줄이는 쪽으로 작용한다. (3) Qwen3-VL 공개 평가 코드와 프롬프트·해상도·답 추출 방식이 다르지만, 그 코드를 실행해 각 차이의 영향을 측정하지는 않았다. 같은 150문항에서 lmms-eval 기본(greedy·128토큰) 50.7% → 추론 허용 54.0% → vLLM+presence_penalty 58.0% → 8192 60.0% → 32768 62.0%로, 결론 도달이 늘 때마다 점수가 올랐다. 최소 262,144픽셀 확대는 유의한 효과가 없었고(+1.3pt, 공개 평가 코드의 1,003,520은 미실험), 이미지를 빼면 45.4%였다.
 
 ### A.5 한계에 적을 만한 것 (5장에서 발췌)
 
 - 약 10%의 응답이 16384 토큰 안에 결론을 내지 못함 (대부분 반복 루프, 공학·음악 과목에 집중)
 - 문항의 약 21%는 seed에 따라 정오가 바뀜. 종합 점수는 안정적(±0.17)
 - 공식 32768 대신 16384 사용 (영향 작음)
-- 공식 평가의 프롬프트·답 추출·미종료 처리 방식이 공개되지 않음
+- Qwen3-VL 공개 평가 코드와 프롬프트·해상도·생성 길이·답 추출 방식이 다르며, 각 차이의 영향은 측정하지 않음
 - 채점 수정 이력: v1.1(정답 목록 파싱), v1.2(LaTeX 표기). 생성은 그대로이고, 재채점만 함
 

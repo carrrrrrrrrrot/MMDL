@@ -1,0 +1,41 @@
+# MMMU-Pro standard (10 options) 보류 평가 task. v1.2 mmmu_val_mmdl 과 프롬프트·생성 설정·채점 동일, 데이터만 다름.
+# 데이터: MMMU/MMMU_Pro (HF revision 0d7426df4ccb3d8704a992fe6850abee7c262127) "standard (10 options)" test 1,730문항
+dataset_path: parquet
+dataset_kwargs:
+  data_files:
+    test: "__PRO_DATA_ROOT__/standard (10 options)/test-*.parquet"
+task: "mmmu_pro_std_mmdl"
+test_split: test
+output_type: generate_until
+process_docs: !function mmmu_pro_mmdl_utils.mmmu_pro_process_docs
+
+doc_to_text: !function mmdl_utils.mmdl_doc_to_text
+doc_to_messages: !function mmdl_utils.mmdl_doc_to_messages
+doc_to_visual: !function lmms_eval.tasks.mmmu.utils.mmmu_doc_to_visual
+doc_to_target: "answer"
+
+process_results: !function mmdl_utils.mmdl_process_results
+metric_list:
+  - metric: mmmu_acc
+    aggregation: !function lmms_eval.tasks.mmmu.utils.mmmu_aggregate_results
+    higher_is_better: true
+
+lmms_eval_specific_kwargs:
+  default: &prompts
+    pre_prompt: "Question: "
+    multiple_choice_prompt: "Think step by step, then give your final answer on the last line in the form \"Answer: X\", where X is the option letter."
+    open_ended_prompt: "Think step by step, then give your final answer on the last line in the form \"Answer: <answer>\"."
+  vllm:
+    <<: *prompts
+    system_prompt: "You are a helpful assistant."
+
+generation_kwargs:
+  max_new_tokens: 16384
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  repetition_penalty: 1.0
+  presence_penalty: 1.5
+
+metadata:
+  version: 1.2-pro

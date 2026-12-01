@@ -1,0 +1,31 @@
+# 자기 증류 SFT: 원본 모델이 낸 응답 중 정답이고 정상 종료된 것 2,400개 (문항당 최대 2개)
+base_model: ${MMDL_BASE_MODEL}
+base_revision: ebb281ec70b05090aa6165b016eac8ec08e71b17
+train_file: ${MMDL_DATA}/selfdistill0/train.jsonl
+output_dir: ${MMDL_OUT}/checkpoints/selfdistill0
+
+min_pixels: 4096
+max_pixels: 16777216
+max_length: 20000         # 16,777,216 기준 (파일럿 최대 seq 14,483). 넘는 샘플은 제외
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj)'
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+num_train_epochs: 1
+max_steps: -1
+gradient_checkpointing: true
+bf16: true
+logging_steps: 10
+
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+resume_from_checkpoint: auto   # output_dir 에 checkpoint-* 가 있으면 거기서 이어감
+seed: 42

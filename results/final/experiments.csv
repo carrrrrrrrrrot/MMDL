@@ -1,0 +1,33 @@
+run,description,config,eval_seed,correct_of_900,accuracy_pct,no_answer
+base,원본 Qwen3-VL-4B-Instruct,,3407,555,61.67,90
+base,원본 Qwen3-VL-4B-Instruct,,1,557,61.89,93
+base,원본 Qwen3-VL-4B-Instruct,,2,554,61.56,85
+sft1_main0,"SFT: MAmmoTH-VL 7,278 + ECD 5,000",sft1_main.yaml,3407,487,54.11,7
+lora_mix_s0.1,SFT 어댑터를 0.1배로 줄여 병합,sft1_main.yaml + merge_scaled.py --scale 0.1,3407,547,60.78,103
+vwi_pilot0,"SFT: VisualWebInstruct 2,000",vwi_pilot.yaml,3407,528,58.67,0
+selfdistill0,"자기 증류 SFT 2,400",selfdistill0.yaml,3407,541,60.11,116
+dpo_d1_lr5e5,"DPO 455쌍, 1 epoch",dpo_d1_lr5e5.yaml,3407,557,61.89,86
+dpo_d1_2ep,"DPO 455쌍, 2 epoch",dpo_d1_2ep.yaml,3407,571,63.44,62
+dpo_d1_2ep,"DPO 455쌍, 2 epoch",dpo_d1_2ep.yaml,1,563,62.56,61
+dpo_d1_2ep,"DPO 455쌍, 2 epoch",dpo_d1_2ep.yaml,2,553,61.44,77
+dpo_b_seed,"DPO 455쌍, 2 epoch 재학습",dpo_d1_2ep.yaml --seed 1234,3407,563,62.56,60
+dpo_b_seed,"DPO 455쌍, 2 epoch 재학습",dpo_d1_2ep.yaml --seed 1234,1,557,61.89,73
+dpo_d1_2ep_s05,DPO 455쌍 2 epoch 어댑터를 0.5배로 줄여 병합,dpo_d1_2ep.yaml + merge_scaled.py --scale 0.5,3407,553,61.44,89
+dpo_b2,"DPO 910쌍, 1 epoch",dpo_b2.yaml,3407,551,61.22,86
+dpo_c_rpo,"DPO 455쌍 + RPO, 2 epoch",dpo_c_rpo.yaml,3407,569,63.22,66
+dpo_c_rpo,"DPO 455쌍 + RPO, 2 epoch",dpo_c_rpo.yaml,1,550,61.11,63
+dpo_e_trunc,"최종 모델(라): 잘린 305쌍 DPO, 2 epoch",dpo_e_trunc.yaml,3407,593,65.89,24
+dpo_e_trunc,"최종 모델(라): 잘린 305쌍 DPO, 2 epoch",dpo_e_trunc.yaml,1,586,65.11,36
+dpo_e_trunc,"최종 모델(라): 잘린 305쌍 DPO, 2 epoch",dpo_e_trunc.yaml,2,580,64.44,32
+dpo_e_seed,(라) 재학습 1,dpo_e_seed.yaml,3407,576,64.00,31
+dpo_e_seed,(라) 재학습 1,dpo_e_seed.yaml,1,579,64.33,23
+dpo_e_seed,(라) 재학습 1,dpo_e_seed.yaml,2,564,62.67,33
+dpo_e_seed2,(라) 재학습 2,dpo_e_seed2.yaml,3407,571,63.44,37
+dpo_e_seed2,(라) 재학습 2,dpo_e_seed2.yaml,1,590,65.56,33
+dpo_e_seed2,(라) 재학습 2,dpo_e_seed2.yaml,2,565,62.78,39
+dpo_e2_trunc_rpo,잘린 305쌍 DPO + RPO,dpo_e2_trunc_rpo.yaml,3407,585,65.00,27
+dpo_e2_trunc_rpo,잘린 305쌍 DPO + RPO,dpo_e2_trunc_rpo.yaml,1,577,64.11,29
+dpo_e2_trunc_rpo,잘린 305쌍 DPO + RPO,dpo_e2_trunc_rpo.yaml,2,570,63.33,23
+a_exact_e_grpo,(라) 위에 GRPO (ECD 500),README 4.5절,3407,584,64.89,36
+a_exact_e_grpo,(라) 위에 GRPO (ECD 500),README 4.5절,1,572,63.56,35
+a_exact_e_grpo,(라) 위에 GRPO (ECD 500),README 4.5절,2,584,64.89,31
