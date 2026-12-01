@@ -45,7 +45,7 @@ Qwen3-VL-4B-Instruct를 MMMU validation 900문항으로 평가하고, SFT·DPO·
 ### 3.1 환경, 모델, 데이터
 
 ```bash
-git clone https://github.com/carrrrrrrrrot/MMDL.git && cd MMDL
+git clone https://github.com/carrrrrrrrrrot/MMDL.git && cd MMDL
 conda create -n vllm011 python=3.10 -y
 conda activate vllm011
 pip install -r requirements.txt               # vllm 0.11.0, torch 2.8.0 (CUDA 12.8), transformers 4.57.1 등
@@ -234,9 +234,9 @@ python $D/build_pairs_trunc.py --pairs2 $G/full/pairs2.jsonl --out $G/full/pairs
 | 다른 DPO·RPO 설정, (라) 재학습 | `python training/dpo_train.py --config training/configs/<설정>.yaml` |
 
 - **GRPO:** RTX PRO 6000 96GB에서 [EasyR1](https://github.com/hiyouga/EasyR1) 커밋 `a73346d0`에 패치를 적용해 학습했습니다. (라) 병합 모델에서 시작해 ECD 500문항, 문항당 응답 5개, 정답 1 / 오답 0 보상, lr 1e-6, 업데이트 15번을 사용했습니다.
-  - 코드: [`b/b_stage1_paper_style`](https://github.com/carrrrrrrrrot/MMDL/tree/93f4118a2d308eb4a2c904f0acecfed6cdd3a365/b/b_stage1_paper_style) (EasyR1 패치), [`b/b_stage2_ecd500`](https://github.com/carrrrrrrrrot/MMDL/tree/93f4118a2d308eb4a2c904f0acecfed6cdd3a365/b/b_stage2_ecd500) (학습)
-  - 학습 기록: [`a_exact_e_grpo_20261123`](https://github.com/carrrrrrrrrot/MMDL/tree/93f4118a2d308eb4a2c904f0acecfed6cdd3a365/b/b_handoff_resume/a_exact_e_grpo_20261123)
-  - 어댑터: [`dpo_e_a_exact_grpo_ecd500_20261123`](https://github.com/carrrrrrrrrot/MMDL/tree/e6b51040850d6a8420007a13483f0b180556410b/b/b_adapter_for_a/dpo_e_a_exact_grpo_ecd500_20261123). 원본이 아니라 **(라) 병합 모델**을 `--base`로 지정해 병합합니다.
+  - 코드: [`b/b_stage1_paper_style`](https://github.com/carrrrrrrrrrot/MMDL/tree/93f4118a2d308eb4a2c904f0acecfed6cdd3a365/b/b_stage1_paper_style) (EasyR1 패치), [`b/b_stage2_ecd500`](https://github.com/carrrrrrrrrrot/MMDL/tree/93f4118a2d308eb4a2c904f0acecfed6cdd3a365/b/b_stage2_ecd500) (학습)
+  - 학습 기록: [`a_exact_e_grpo_20261123`](https://github.com/carrrrrrrrrrot/MMDL/tree/93f4118a2d308eb4a2c904f0acecfed6cdd3a365/b/b_handoff_resume/a_exact_e_grpo_20261123)
+  - 어댑터: [`dpo_e_a_exact_grpo_ecd500_20261123`](https://github.com/carrrrrrrrrrot/MMDL/tree/e6b51040850d6a8420007a13483f0b180556410b/b/b_adapter_for_a/dpo_e_a_exact_grpo_ecd500_20261123). 원본이 아니라 **(라) 병합 모델**을 `--base`로 지정해 병합합니다.
   - 이 코드에는 학습 서버의 절대경로(`/data/chaewon/...`)가 남아 있어, 다른 환경에서 실행하려면 경로를 바꿔야 합니다. 새 환경에서 다시 실행해 보지는 않았습니다.
 
 ## 5. 구성
