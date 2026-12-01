@@ -1,0 +1,29 @@
+# DPO 455쌍(문항당 1쌍), lr 5e-5, 2 epoch
+model_path: ${MMDL_BASE_MODEL}
+train_file: ${MMDL_DATA}/dpo_pool/base_gen/full/pairs.jsonl
+output_dir: ${MMDL_OUT}/checkpoints/dpo_d1_2ep
+
+min_pixels: 4096
+max_pixels: 16777216
+max_length: null
+max_pair_tokens: 4096     # chosen/rejected 응답 토큰이 이보다 긴 쌍은 제외
+
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: '.*language_model.*\.(q_proj|k_proj|v_proj|o_proj)'
+
+beta: 0.1
+loss_type: [sigmoid]
+learning_rate: 5.0e-5
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+gradient_accumulation_steps: 8
+num_train_epochs: 2      # 114 step
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+resume_from_checkpoint: auto
+seed: 42
+amp_bf16: false
+logging_steps: 1
